@@ -26,6 +26,9 @@ climate:
         climate.dnevni: input_number.offset_dnevni
         climate.dnevni_2: input_number.offset_dnevni_2
         climate.hodnik: input_number.offset_hodnik
+        climate.klinci_soba: input_number.offset_klinci_soba
+        climate.kupaona: input_number.offset_kupaona
+        climate.klinci_kupaona: input_number.offset_klinci_kupaona
     warn_if_open:            # warn on the knob while heating and any of these are open
       - cover.velux_window_roof_window
       - cover.velux_window_roof_window_2
@@ -41,6 +44,9 @@ climate:
         - {entity: climate.dnevni, setpoint_only: true}
         - {entity: climate.dnevni_2, setpoint_only: true}
         - {entity: climate.hodnik, setpoint_only: true}
+        - {entity: climate.klinci_soba, setpoint_only: true}
+        - {entity: climate.kupaona, setpoint_only: true}
+        - {entity: climate.klinci_kupaona, setpoint_only: true}
     cool:
       min: 18
       max: 30
