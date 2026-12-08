@@ -1,4 +1,4 @@
-"""One-off HA migration: three more floor thermostats join the Indoors heat schedule.
+"""One-off HA migration: four more floor thermostats join the Indoors heat schedule.
 
 Creates an offset helper for each and adds each to every automation step that sets the
 Hodnik floor (wake, sleep, Away, Home), with the same set point + its own offset.
@@ -19,7 +19,8 @@ B = os.environ["HA_URL"]
 H = {"Authorization": "Bearer " + os.environ["HA_TOKEN"], "Content-Type": "application/json"}
 NEW = [("climate.klinci_soba", "offset_klinci_soba", "Offset Klinci soba"),
        ("climate.kupaona", "offset_kupaona", "Offset Kupaona"),
-       ("climate.klinci_kupaona", "offset_klinci_kupaona", "Offset Klinci kupaona")]
+       ("climate.klinci_kupaona", "offset_klinci_kupaona", "Offset Klinci kupaona"),
+       ("climate.spavaca", "offset_spavaca", "Offset Spavaća")]
 AUTOMATIONS = ["indoors_floor_wake", "indoors_floor_sleep",
                "house_mode_away_underfloor_dormant", "house_mode_home_underfloor_restore"]
 

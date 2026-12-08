@@ -20,6 +20,7 @@ def house_states(**over):
         "climate.klinci_soba": st("off", temperature=20.0, current_temperature=18.0),
         "climate.kupaona": st("off", temperature=20.0, current_temperature=18.0),
         "climate.klinci_kupaona": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.spavaca": st("off", temperature=20.0, current_temperature=18.0),
         "climate.9424b844f92c": st("off", temperature=26, current_temperature=24),
         "climate.9424b82c5fa0": st("off", temperature=26, current_temperature=24),
         "climate.9424b82e9242": st("unavailable"),
@@ -97,7 +98,7 @@ async def test_lockstep_adjust_keeps_relative_offsets(layout):
     rec = Rec()
     await house.adjust(states, 1.0, rec)
     assert {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls} == {
-        "climate.dnevni": 27.5, "climate.dnevni_2": 25.0, "climate.hodnik": 21.0, "climate.klinci_soba": 21.0, "climate.kupaona": 21.0, "climate.klinci_kupaona": 21.0}
+        "climate.dnevni": 27.5, "climate.dnevni_2": 25.0, "climate.hodnik": 21.0, "climate.klinci_soba": 21.0, "climate.kupaona": 21.0, "climate.klinci_kupaona": 21.0, "climate.spavaca": 21.0}
 
 
 async def test_cool_is_absolute_whole_degrees(layout):
@@ -227,7 +228,7 @@ async def test_heat_turns_schedule_on_and_applies_set_point_plus_offset(layout, 
     await house.set_mode(s, "heat", rec)
     assert ("input_boolean", "turn_on", {"entity_id": "input_boolean.indoors_schedule"}) in rec.calls
     assert {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls if c[1] == "set_temperature"} == {
-        "climate.dnevni": 25.0, "climate.dnevni_2": 25.5, "climate.hodnik": 24.0, "climate.klinci_soba": 25.0, "climate.kupaona": 25.0, "climate.klinci_kupaona": 25.0}
+        "climate.dnevni": 25.0, "climate.dnevni_2": 25.5, "climate.hodnik": 24.0, "climate.klinci_soba": 25.0, "climate.kupaona": 25.0, "climate.klinci_kupaona": 25.0, "climate.spavaca": 25.0}
     assert not any(c[1] == "set_hvac_mode" for c in rec.calls)   # the floors have no mode to set
 
 
@@ -239,7 +240,7 @@ async def test_save_default_adds_nudge_to_every_offset(layout):
     assert await house.action(s, "save_default", rec) == "Saved +1.0°"
     assert {c[2]["entity_id"]: c[2]["value"] for c in rec.calls} == {
         "input_number.offset_dnevni": 1.0, "input_number.offset_dnevni_2": 1.5, "input_number.offset_hodnik": 0.0,
-        **{f"input_number.offset_{n}": 1.0 for n in ("klinci_soba", "kupaona", "klinci_kupaona")}}
+        **{f"input_number.offset_{n}": 1.0 for n in ("klinci_soba", "kupaona", "klinci_kupaona", "spavaca")}}
     assert "heat" not in house.targets
 
 

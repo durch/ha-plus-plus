@@ -29,6 +29,7 @@ climate:
         climate.klinci_soba: input_number.offset_klinci_soba
         climate.kupaona: input_number.offset_kupaona
         climate.klinci_kupaona: input_number.offset_klinci_kupaona
+        climate.spavaca: input_number.offset_spavaca
     warn_if_open:            # warn on the knob while heating and any of these are open
       - cover.velux_window_roof_window
       - cover.velux_window_roof_window_2
@@ -47,6 +48,7 @@ climate:
         - {entity: climate.klinci_soba, setpoint_only: true}
         - {entity: climate.kupaona, setpoint_only: true}
         - {entity: climate.klinci_kupaona, setpoint_only: true}
+        - {entity: climate.spavaca, setpoint_only: true}
     cool:
       min: 18
       max: 30
