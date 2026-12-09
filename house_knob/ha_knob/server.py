@@ -290,7 +290,8 @@ class Bridge:
 
     async def health(self, request: web.Request) -> web.Response:
         return web.json_response({"ok": True, "ha": self.ha.connected.is_set(),
-                                  "knobs": len(self.knobs), "controls": len(self.layout.controls)})
+                                  "knobs": len(self.knobs), "controls": len(self.layout.controls),
+                                  "history": self.recorder.status() if self.recorder else None})
 
     def app(self) -> web.Application:
         app = web.Application(client_max_size=4 * 1024 * 1024)   # room for a firmware image

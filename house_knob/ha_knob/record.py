@@ -150,6 +150,11 @@ class Recorder:
             if not ha.connected.is_set():
                 was_connected = False
 
+    def status(self) -> dict:
+        """When the last value was written and how much there is: lets a check notice a dead recorder."""
+        last, rows = self.db.execute("SELECT MAX(ts), COUNT(*) FROM samples").fetchone()
+        return {"last": last, "rows": rows, "series": len(self.names)}
+
     def copy_to(self, path: Path) -> None:
         """A consistent copy of the database, safe to hand out while recording goes on."""
         out = sqlite3.connect(path)

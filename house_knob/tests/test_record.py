@@ -28,6 +28,7 @@ def test_sample_writes_changes_only_and_a_keyframe_each_hour(tmp_path):
     assert rec.sample(states, 720) == 1
     assert rec.sample(states, 600 + 3600) == 2     # hourly keyframe: everything again
     assert rows(rec, "sensor.t") == [(600, 20.0, None), (720, 20.5, None), (4200, 20.5, None)]
+    assert rec.status() == {"last": 4200, "rows": 5, "series": 2}
 
 
 def test_a_missing_entity_is_recorded_as_unavailable(tmp_path):

@@ -108,6 +108,13 @@ async def main(hours):
                     nudge = float(ind.get("value") or 0.0)
                 if not panel.get("ha"):
                     find("high", "bridge", "the bridge is not connected to Home Assistant")
+                history = health.get("history")
+                bridge["history"] = history
+                if not history:
+                    find("high", "history", "the bridge is not keeping a history")
+                elif now.timestamp() - (history.get("last") or 0) > 2 * 3600:
+                    find("high", "history", "the bridge has written no history for over two hours "
+                                            "(Home Assistant only remembers about ten days)")
                 if health.get("knobs") == 0:
                     find("low", "knob", "no knob is connected to the bridge (unplugged, off WiFi, or asleep)")
             except Exception as e:  # noqa: BLE001 - any failure here is the finding
