@@ -63,9 +63,7 @@ climate:
     name: Outdoors
     sensor:                  # display only: the average of what the terrace devices read themselves
       - climate.580d0d34e617#current_temperature          # terrace AC
-      - climate.heater#current_temperature
-      - climate.wonderwall_art_smart#current_temperature
-      - climate.wonderwall_art_smart_2#current_temperature
+      - climate.heater#current_temperature                # the Wonderwalls' own probes read ~3° low: left out
     heat:
       absolute: true         # heaters take the target directly (floors indoors use a relative nudge)
       min: 10
