@@ -120,17 +120,12 @@ covers:                      # each group moves all three roof windows' units to
 # One value a minute when it changed, in /data/history.sqlite. `entity#attribute` records
 # an attribute instead of the state. Download: GET /admin/history (needs an HA token).
 record:
-  # Air indoors and outdoors (Netatmo)
+  # Air indoors and outdoors (Netatmo station "Oxymoron"; "Legoland" / kuca_* is another home)
   - sensor.oxymoron_temperature
   - sensor.oxymoron_humidity
   - sensor.oxymoron_carbon_dioxide
-  - sensor.kuca_unutra_temperature
-  - sensor.kuca_unutra_humidity
-  - sensor.kuca_unutra_co2
   - sensor.oxymoron_outdoor_module_temperature
   - sensor.oxymoron_outdoor_module_humidity
-  - sensor.kuca_terasa_temperature
-  - sensor.kuca_terasa_humidity
   # Each floor: its temperature, the thermostat's air reading, whether it is heating, its setpoint
   - sensor.dnevni_local_dnevni_floor_temperature
   - sensor.dnevni_local_dnevni_control_temperature
