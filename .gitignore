@@ -9,3 +9,4 @@ state.json
 snapshots/
 backups/
 fw-dist/
+checks/
