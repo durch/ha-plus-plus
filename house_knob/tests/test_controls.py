@@ -14,13 +14,13 @@ def st(state, **attrs):
 
 def house_states(**over):
     s = {
-        "climate.dnevni": st("off", temperature=20.0, current_temperature=19.0),
-        "climate.dnevni_2": st("off", temperature=20.0, current_temperature=20.0),
-        "climate.hodnik": st("off", temperature=20.0, current_temperature=18.0),
-        "climate.klinci_soba": st("off", temperature=20.0, current_temperature=18.0),
-        "climate.kupaona": st("off", temperature=20.0, current_temperature=18.0),
-        "climate.klinci_kupaona": st("off", temperature=20.0, current_temperature=18.0),
-        "climate.spavaca": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.dnevni_local_dnevni_floor": st("off", temperature=20.0, current_temperature=19.0),
+        "climate.dnevni_2_local_dnevni_2_floor": st("off", temperature=20.0, current_temperature=20.0),
+        "climate.hodnik_local_hodnik_floor": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.klinci_soba_local_klinci_soba_floor": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.kupaona_local_kupaona_floor": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.klinci_kupaona_local_klinci_kupaona_floor": st("off", temperature=20.0, current_temperature=18.0),
+        "climate.spavaca_local_spavaca_floor": st("off", temperature=20.0, current_temperature=18.0),
         "climate.9424b844f92c": st("off", temperature=26, current_temperature=24),
         "climate.9424b82c5fa0": st("off", temperature=26, current_temperature=24),
         "climate.9424b82e9242": st("unavailable"),
@@ -69,8 +69,8 @@ async def test_heat_to_cool_parks_floors_and_starts_acs(layout):
     await house.set_mode(house_states(**ON), "cool", rec)
     assert ("input_boolean", "turn_off", {"entity_id": "input_boolean.indoors_schedule"}) in rec.calls
     parked = {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls
-              if c[1] == "set_temperature" and c[2]["entity_id"].startswith("climate.d") or c[2]["entity_id"] == "climate.hodnik" and c[1] == "set_temperature"}
-    assert parked == {"climate.dnevni": 18.0, "climate.dnevni_2": 18.0, "climate.hodnik": 18.0}
+              if c[1] == "set_temperature" and c[2]["entity_id"].startswith("climate.d") or c[2]["entity_id"] == "climate.hodnik_local_hodnik_floor" and c[1] == "set_temperature"}
+    assert parked == {"climate.dnevni_local_dnevni_floor": 18.0, "climate.dnevni_2_local_dnevni_2_floor": 18.0, "climate.hodnik_local_hodnik_floor": 18.0}
     acs = [c for c in rec.calls if c[0] == "climate" and c[2]["entity_id"] in ("climate.9424b844f92c", "climate.9424b82c5fa0")]
     # each available AC is switched on explicitly, then given the target; Klinci is unavailable
     assert [c[1] for c in acs if c[2]["entity_id"] == "climate.9424b844f92c"] == ["set_hvac_mode", "set_temperature"]
@@ -84,21 +84,21 @@ async def test_off_parks_floors_and_turns_acs_off(layout):
     await house.set_mode(s, "off", rec)
     assert rec.calls[0] == ("input_boolean", "turn_off", {"entity_id": "input_boolean.indoors_schedule"})
     assert ("climate", "turn_off", {"entity_id": ["climate.9424b844f92c"]}) in rec.calls
-    assert ("climate", "set_temperature", {"entity_id": "climate.hodnik", "temperature": 18.0}) in rec.calls
+    assert ("climate", "set_temperature", {"entity_id": "climate.hodnik_local_hodnik_floor", "temperature": 18.0}) in rec.calls
 
 
 async def test_lockstep_adjust_keeps_relative_offsets(layout):
     house = layout.controls["indoors"]
     house.targets.clear()
     states = house_states(**ON, **{
-        "climate.dnevni": st("off", temperature=26.5, target_temp_step=0.5),
-        "climate.dnevni_2": st("off", temperature=24.0, target_temp_step=0.5),
-        "climate.hodnik": st("off", temperature=20.0, target_temp_step=0.5),
+        "climate.dnevni_local_dnevni_floor": st("off", temperature=26.5, target_temp_step=0.5),
+        "climate.dnevni_2_local_dnevni_2_floor": st("off", temperature=24.0, target_temp_step=0.5),
+        "climate.hodnik_local_hodnik_floor": st("off", temperature=20.0, target_temp_step=0.5),
     })
     rec = Rec()
     await house.adjust(states, 1.0, rec)
     assert {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls} == {
-        "climate.dnevni": 27.5, "climate.dnevni_2": 25.0, "climate.hodnik": 21.0, "climate.klinci_soba": 21.0, "climate.kupaona": 21.0, "climate.klinci_kupaona": 21.0, "climate.spavaca": 21.0}
+        "climate.dnevni_local_dnevni_floor": 27.5, "climate.dnevni_2_local_dnevni_2_floor": 25.0, "climate.hodnik_local_hodnik_floor": 21.0, "climate.klinci_soba_local_klinci_soba_floor": 21.0, "climate.kupaona_local_kupaona_floor": 21.0, "climate.klinci_kupaona_local_klinci_kupaona_floor": 21.0, "climate.spavaca_local_spavaca_floor": 21.0}
 
 
 async def test_cool_is_absolute_whole_degrees(layout):
@@ -228,7 +228,7 @@ async def test_heat_turns_schedule_on_and_applies_set_point_plus_offset(layout, 
     await house.set_mode(s, "heat", rec)
     assert ("input_boolean", "turn_on", {"entity_id": "input_boolean.indoors_schedule"}) in rec.calls
     assert {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls if c[1] == "set_temperature"} == {
-        "climate.dnevni": 25.0, "climate.dnevni_2": 25.5, "climate.hodnik": 24.0, "climate.klinci_soba": 25.0, "climate.kupaona": 25.0, "climate.klinci_kupaona": 25.0, "climate.spavaca": 25.0}
+        "climate.dnevni_local_dnevni_floor": 25.0, "climate.dnevni_2_local_dnevni_2_floor": 25.5, "climate.hodnik_local_hodnik_floor": 24.0, "climate.klinci_soba_local_klinci_soba_floor": 25.0, "climate.kupaona_local_kupaona_floor": 25.0, "climate.klinci_kupaona_local_klinci_kupaona_floor": 25.0, "climate.spavaca_local_spavaca_floor": 25.0}
     assert not any(c[1] == "set_hvac_mode" for c in rec.calls)   # the floors have no mode to set
 
 
@@ -301,7 +301,7 @@ async def test_heat_on_while_away_brings_the_house_home_first(layout, monkeypatc
     await house.set_mode(s, "heat", rec)
     assert rec.calls[0] == ("input_select", "select_option", {"entity_id": "input_select.house_mode", "option": "Home"})
     temps = {c[2]["entity_id"]: c[2]["temperature"] for c in rec.calls if c[1] == "set_temperature"}
-    assert temps["climate.dnevni"] == 25.0      # the wake value, not the away one
+    assert temps["climate.dnevni_local_dnevni_floor"] == 25.0      # the wake value, not the away one
     rec = Rec()
     s["input_select.house_mode"] = st("Home")
     await house.set_mode(s, "cool", rec)

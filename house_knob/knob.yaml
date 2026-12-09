@@ -23,13 +23,13 @@ climate:
       sleep: input_number.indoors_sleep        # 23:00-06:00
       away: input_number.indoors_away          # house mode Away
       offsets:               # all assume Tuya floor calibration 0 on the thermostat
-        climate.dnevni: input_number.offset_dnevni
-        climate.dnevni_2: input_number.offset_dnevni_2
-        climate.hodnik: input_number.offset_hodnik
-        climate.klinci_soba: input_number.offset_klinci_soba
-        climate.kupaona: input_number.offset_kupaona
-        climate.klinci_kupaona: input_number.offset_klinci_kupaona
-        climate.spavaca: input_number.offset_spavaca
+        climate.dnevni_local_dnevni_floor: input_number.offset_dnevni
+        climate.dnevni_2_local_dnevni_2_floor: input_number.offset_dnevni_2
+        climate.hodnik_local_hodnik_floor: input_number.offset_hodnik
+        climate.klinci_soba_local_klinci_soba_floor: input_number.offset_klinci_soba
+        climate.kupaona_local_kupaona_floor: input_number.offset_kupaona
+        climate.klinci_kupaona_local_klinci_kupaona_floor: input_number.offset_klinci_kupaona
+        climate.spavaca_local_spavaca_floor: input_number.offset_spavaca
     warn_if_open:            # warn on the knob while heating and any of these are open
       - cover.velux_window_roof_window
       - cover.velux_window_roof_window_2
@@ -40,15 +40,16 @@ climate:
       step: 0.5
       off_temperature: 18    # the floors are always on; this is their "off"
       entities:
-        # Always-on floor thermostats: HA shows them "off" whatever they do, so they are
-        # driven by setpoint alone. "Off" parks them at off_temperature.
-        - {entity: climate.dnevni, setpoint_only: true}
-        - {entity: climate.dnevni_2, setpoint_only: true}
-        - {entity: climate.hodnik, setpoint_only: true}
-        - {entity: climate.klinci_soba, setpoint_only: true}
-        - {entity: climate.kupaona, setpoint_only: true}
-        - {entity: climate.klinci_kupaona, setpoint_only: true}
-        - {entity: climate.spavaca, setpoint_only: true}
+        # Always-on floor thermostats, driven by setpoint alone ("Off" parks them at
+        # off_temperature). These are their LocalTuya entities: writes go over the LAN,
+        # not through the Tuya cloud. The cloud twin of each is climate.<room>.
+        - {entity: climate.dnevni_local_dnevni_floor, setpoint_only: true}
+        - {entity: climate.dnevni_2_local_dnevni_2_floor, setpoint_only: true}
+        - {entity: climate.hodnik_local_hodnik_floor, setpoint_only: true}
+        - {entity: climate.klinci_soba_local_klinci_soba_floor, setpoint_only: true}
+        - {entity: climate.kupaona_local_kupaona_floor, setpoint_only: true}
+        - {entity: climate.klinci_kupaona_local_klinci_kupaona_floor, setpoint_only: true}
+        - {entity: climate.spavaca_local_spavaca_floor, setpoint_only: true}
     cool:
       min: 18
       max: 30
