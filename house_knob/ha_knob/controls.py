@@ -147,7 +147,8 @@ class ClimateControl(Control):
 
     def entities(self) -> set[str]:
         ids = {m.entity for g in (self.heat, self.cool) for m in g.members}
-        return (ids | set(self.warn_if_open) | ({self.sensor} if self.sensor else set())
+        return (ids | set(self.warn_if_open)
+                | ({self.sensor.partition("#")[0]} if self.sensor else set())
                 | self._schedule_entities())
 
     def _group(self, mode: str) -> ModeGroup:
@@ -179,9 +180,12 @@ class ClimateControl(Control):
         return out
 
     def _room_temp(self, states: States) -> float | None:
-        if self.sensor and _avail(states, self.sensor):
+        if not self.sensor:
+            return None
+        eid, _, attr = self.sensor.partition("#")   # "entity#attribute" reads an attribute
+        if _avail(states, eid):
             try:
-                return float(states[self.sensor]["state"])
+                return float(_attr(states, eid, attr) if attr else states[eid]["state"])
             except (TypeError, ValueError):
                 return None
         return None

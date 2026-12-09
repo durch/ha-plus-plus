@@ -306,3 +306,14 @@ async def test_heat_on_while_away_brings_the_house_home_first(layout, monkeypatc
     s["input_select.house_mode"] = st("Home")
     await house.set_mode(s, "cool", rec)
     assert not any(c[0] == "input_select" for c in rec.calls)   # already home: nothing to say
+
+
+def test_sensor_can_be_an_attribute():
+    from ha_knob import controls
+    c = controls.ClimateControl("o", "Outdoors", "", controls.ModeGroup("heat", [], 10, 30, 1),
+                                controls.ModeGroup("cool", [], 18, 30, 1), sensor="climate.ac#current_temperature")
+    assert c.entities() >= {"climate.ac"}
+    states = {"climate.ac": {"state": "off", "attributes": {"current_temperature": 10}}}
+    assert c._room_temp(states) == 10.0
+    assert c._room_temp({"climate.ac": {"state": "unavailable", "attributes": {}}}) is None
+    assert c._room_temp({"climate.ac": {"state": "off", "attributes": {}}}) is None
