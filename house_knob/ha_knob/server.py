@@ -9,6 +9,7 @@ import ipaddress
 import json
 import logging
 import os
+import tempfile
 from pathlib import Path
 
 import aiohttp
@@ -18,6 +19,7 @@ from aiohttp import WSMsgType, web
 from . import __version__
 from .controls import ClimateControl, Layout, build
 from .ha import HAClient
+from .record import Recorder
 
 log = logging.getLogger("bridge")
 ROOT = Path(__file__).resolve().parent
@@ -38,12 +40,15 @@ class _Reply:
 
 class Bridge:
     def __init__(self, layout: Layout, ha_url: str, token: str, firmware_dir: Path | None = None,
-                 settings: dict | None = None):
+                 settings: dict | None = None, recorder: Recorder | None = None):
         self.layout = layout
+        self.recorder = recorder
         self.settings = settings or {}   # knob-side settings sent in hello (screen rotation)
         self.firmware_dir = firmware_dir
         self.knobs: set[web.WebSocketResponse] = set()
         watch = set().union(*(c.entities() for c in layout.controls.values()))
+        if recorder:
+            watch |= recorder.entities
         self.ha = HAClient(ha_url, token, watch, self._on_ha_change)
         self.ha.discover = lambda states: set().union(
             *(c.discover(states) for c in layout.controls.values() if hasattr(c, "discover")))
@@ -270,6 +275,19 @@ class Bridge:
         log.info("adopt: knob %s -> %s (saved=%s)", knob, bridge_url, saved)
         return web.json_response({"ok": saved, "knob_shows_bridge": bridge_url in page})
 
+    async def history(self, request: web.Request) -> web.StreamResponse:
+        """GET /admin/history: the recorded history as one SQLite file."""
+        await self._admin(request)
+        if not self.recorder:
+            raise web.HTTPNotFound(text="this bridge keeps no history")
+        with tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False) as tmp:
+            copy = Path(tmp.name)
+        try:
+            self.recorder.copy_to(copy)
+            return web.Response(body=copy.read_bytes(), content_type="application/vnd.sqlite3")
+        finally:
+            copy.unlink(missing_ok=True)
+
     async def health(self, request: web.Request) -> web.Response:
         return web.json_response({"ok": True, "ha": self.ha.connected.is_set(),
                                   "knobs": len(self.knobs), "controls": len(self.layout.controls)})
@@ -283,6 +301,7 @@ class Bridge:
         app.router.add_post("/admin/adopt", self.adopt)
         app.router.add_put("/admin/firmware", self.firmware_upload)
         app.router.add_post("/admin/ota", self.ota)
+        app.router.add_get("/admin/history", self.history)
         # The simulator is the knob's real interaction model in a browser; the other
         # concepts explored on the way are kept beside it for reference.
         app.router.add_get("/panel", lambda r: web.HTTPFound("/panel/"))
@@ -297,9 +316,13 @@ class Bridge:
 
         async def start_ha(app):
             app["ha_task"] = asyncio.create_task(self.ha.run())
+            if self.recorder:
+                app["record_task"] = asyncio.create_task(self.recorder.run(self.ha))
 
         async def stop_ha(app):
             app["ha_task"].cancel()
+            if "record_task" in app:
+                app["record_task"].cancel()
 
         app.on_startup.append(start_ha)
         app.on_cleanup.append(stop_ha)
@@ -331,6 +354,8 @@ def main() -> None:
     p.add_argument("--config", default="knob.yaml")
     p.add_argument("--firmware-dir", default=None)
     p.add_argument("--state", default="state.json", help="where bridge-held targets persist")
+    p.add_argument("--history", default=None,
+                   help="SQLite file for the `record:` series (not kept in --dry-run or --fake)")
     p.add_argument("-v", "--verbose", action="store_true")
     p.add_argument("--fake", metavar="SNAPSHOT",
                    help="no Home Assistant at all: start from a snapshot file, accept everything")
@@ -344,9 +369,12 @@ def main() -> None:
     token = os.environ.get("HA_TOKEN", "") if args.fake else os.environ["HA_TOKEN"]
     layout = build(config)
     attach_store(layout, Path(args.state))
+    recorder = None
+    if args.history and config.get("record") and not (args.dry_run or args.fake):
+        recorder = Recorder(Path(args.history), config["record"])
     bridge = Bridge(layout, ha_url, token,
                     Path(args.firmware_dir) if args.firmware_dir else None,
-                    config.get("knob", {}))
+                    config.get("knob", {}), recorder)
     bridge.ha.dry_run = args.dry_run
     if args.fake:
         bridge.ha.load_fake(json.loads(Path(args.fake).read_text()))

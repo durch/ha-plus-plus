@@ -115,3 +115,106 @@ covers:                      # each group moves all three roof windows' units to
     updown: true
     labels: [Down, Up]
     entities: [cover.velux_external_cover_roller_shutter, cover.velux_external_cover_roller_shutter_2, cover.velux_external_cover_roller_shutter_3]
+
+# What the bridge keeps a history of (Home Assistant forgets detail after ~10 days).
+# One value a minute when it changed, in /data/history.sqlite. `entity#attribute` records
+# an attribute instead of the state. Download: GET /admin/history (needs an HA token).
+record:
+  # Air indoors and outdoors (Netatmo)
+  - sensor.oxymoron_temperature
+  - sensor.oxymoron_humidity
+  - sensor.oxymoron_carbon_dioxide
+  - sensor.kuca_unutra_temperature
+  - sensor.kuca_unutra_humidity
+  - sensor.kuca_unutra_co2
+  - sensor.oxymoron_outdoor_module_temperature
+  - sensor.oxymoron_outdoor_module_humidity
+  - sensor.kuca_terasa_temperature
+  - sensor.kuca_terasa_humidity
+  # Each floor: its temperature, the thermostat's air reading, whether it is heating, its setpoint
+  - sensor.dnevni_local_dnevni_floor_temperature
+  - sensor.dnevni_local_dnevni_control_temperature
+  - sensor.dnevni_local_dnevni_heating_state
+  - climate.dnevni_local_dnevni_floor#temperature
+  - sensor.dnevni_2_local_dnevni_2_floor_temperature
+  - sensor.dnevni_2_local_dnevni_2_control_temperature
+  - sensor.dnevni_2_local_dnevni_2_heating_state
+  - climate.dnevni_2_local_dnevni_2_floor#temperature
+  - sensor.hodnik_local_hodnik_floor_temperature
+  - sensor.hodnik_local_hodnik_control_temperature
+  - sensor.hodnik_local_hodnik_heating_state
+  - climate.hodnik_local_hodnik_floor#temperature
+  - sensor.klinci_soba_local_klinci_soba_floor_temperature
+  - sensor.klinci_soba_local_klinci_soba_control_temperature
+  - sensor.klinci_soba_local_klinci_soba_heating_state
+  - climate.klinci_soba_local_klinci_soba_floor#temperature
+  - sensor.kupaona_local_kupaona_floor_temperature
+  - sensor.kupaona_local_kupaona_control_temperature
+  - sensor.kupaona_local_kupaona_heating_state
+  - climate.kupaona_local_kupaona_floor#temperature
+  - sensor.klinci_kupaona_local_klinci_kupaona_floor_temperature
+  - sensor.klinci_kupaona_local_klinci_kupaona_control_temperature
+  - sensor.klinci_kupaona_local_klinci_kupaona_heating_state
+  - climate.klinci_kupaona_local_klinci_kupaona_floor#temperature
+  - sensor.spavaca_local_spavaca_floor_temperature
+  - sensor.spavaca_local_spavaca_control_temperature
+  - sensor.spavaca_local_spavaca_heating_state
+  - climate.spavaca_local_spavaca_floor#temperature
+  # The same setpoints as the Tuya cloud reports them (and their history before the local entities existed)
+  - climate.dnevni#temperature
+  - climate.dnevni_2#temperature
+  - climate.hodnik#temperature
+  - climate.klinci_soba#temperature
+  - climate.kupaona#temperature
+  - climate.klinci_kupaona#temperature
+  - climate.spavaca#temperature
+  # What was asked of the house
+  - input_select.house_mode
+  - input_boolean.indoors_schedule
+  - input_number.indoors_wake
+  - input_number.indoors_sleep
+  - input_number.indoors_away
+  - input_number.offset_dnevni
+  - input_number.offset_dnevni_2
+  - input_number.offset_hodnik
+  - input_number.offset_klinci_soba
+  - input_number.offset_kupaona
+  - input_number.offset_klinci_kupaona
+  - input_number.offset_spavaca
+  # Air conditioners and terrace heat: mode, target, what they measure
+  - climate.9424b844f92c
+  - climate.9424b844f92c#temperature
+  - climate.9424b844f92c#current_temperature
+  - climate.9424b82c5fa0
+  - climate.9424b82c5fa0#temperature
+  - climate.9424b82c5fa0#current_temperature
+  - climate.9424b82e9242
+  - climate.9424b82e9242#temperature
+  - climate.9424b82e9242#current_temperature
+  - climate.580d0d34e617
+  - climate.580d0d34e617#temperature
+  - climate.580d0d34e617#current_temperature
+  - climate.heater
+  - climate.heater#temperature
+  - climate.heater#current_temperature
+  - climate.wonderwall_art_smart
+  - climate.wonderwall_art_smart#temperature
+  - climate.wonderwall_art_smart#current_temperature
+  - climate.wonderwall_art_smart_2
+  - climate.wonderwall_art_smart_2#temperature
+  - climate.wonderwall_art_smart_2#current_temperature
+  # Roof windows, blinds, shutters (heat loss and sun)
+  - cover.velux_window_roof_window#current_position
+  - cover.velux_window_roof_window_2#current_position
+  - cover.velux_window_roof_window_3#current_position
+  - cover.velux_internal_cover_blinds#current_position
+  - cover.velux_internal_cover_blinds_2#current_position
+  - cover.velux_internal_cover_blinds_3#current_position
+  - cover.velux_external_cover_roller_shutter#current_position
+  - cover.velux_external_cover_roller_shutter_2#current_position
+  - cover.velux_external_cover_roller_shutter_3#current_position
+  # Weather (the sun's position follows from the time)
+  - weather.forecast_home
+  - weather.forecast_home#temperature
+  - weather.forecast_home#cloud_coverage
+  - weather.forecast_home#wind_speed

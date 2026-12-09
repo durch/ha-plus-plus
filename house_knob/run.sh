@@ -12,7 +12,7 @@ mkdir -p /config/firmware
 export HA_URL="http://supervisor/core"
 export HA_TOKEN="${SUPERVISOR_TOKEN}"
 
-ARGS="--config $CONFIG --firmware-dir /config/firmware --state /data/state.json"
+ARGS="--config $CONFIG --firmware-dir /config/firmware --state /data/state.json --history /data/history.sqlite"
 if [ "$(jq -r '.dry_run' /data/options.json 2>/dev/null)" = "true" ]; then
   ARGS="$ARGS --dry-run"
 fi

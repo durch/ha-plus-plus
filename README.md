@@ -29,6 +29,7 @@ What the knob controls is defined in [house_knob/knob.yaml](house_knob/knob.yaml
 | `house_knob/ha_knob/controls.py` | Control model and climate logic (pure, tested) |
 | `house_knob/ha_knob/ha.py` | HA WebSocket client; `--dry-run` and `--fake` modes |
 | `house_knob/ha_knob/server.py` | hk/1 WebSocket server, firmware OTA endpoints, simulator |
+| `house_knob/ha_knob/record.py` | Keeps a per-minute history of the `record:` series in SQLite (HA forgets detail after ~10 days) |
 | `house_knob/ha_knob/snapshot.py` | Save / restore the state of everything the knob can touch |
 | `house_knob/ha_knob/sim/concepts/` | Browser simulator (`touch-and-turn.html`) and the concepts considered |
 | `scripts/` | One-off HA migrations |
