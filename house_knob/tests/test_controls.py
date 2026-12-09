@@ -317,3 +317,15 @@ def test_sensor_can_be_an_attribute():
     assert c._room_temp(states) == 10.0
     assert c._room_temp({"climate.ac": {"state": "unavailable", "attributes": {}}}) is None
     assert c._room_temp({"climate.ac": {"state": "off", "attributes": {}}}) is None
+
+
+def test_several_sensors_are_averaged():
+    from ha_knob import controls
+    c = controls.ClimateControl("o", "Outdoors", "", controls.ModeGroup("heat", [], 10, 30, 1),
+                                controls.ModeGroup("cool", [], 18, 30, 1),
+                                sensor=["climate.ac#current_temperature", "sensor.t", "climate.gone#current_temperature"])
+    assert c.entities() >= {"climate.ac", "sensor.t", "climate.gone"}
+    states = {"climate.ac": st("off", current_temperature=10), "sensor.t": st("7.0"),
+              "climate.gone": st("unavailable")}
+    assert c._room_temp(states) == 8.5
+    assert c._room_temp({}) is None

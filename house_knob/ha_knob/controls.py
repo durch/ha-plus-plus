@@ -124,7 +124,8 @@ class ClimateControl(Control):
     heat: ModeGroup
     cool: ModeGroup
     warn_if_open: list[str] = field(default_factory=list)
-    sensor: str | None = None     # room temperature sensor: the temperature that matters
+    # Room temperature: the temperature that matters. One source, or a list that is averaged.
+    sensor: str | list[str] | None = None
     kind: str = "climate"
     last_mode: str | None = None
     # Per-mode offset: how far the knob has nudged the devices (lockstep) from their
@@ -148,7 +149,7 @@ class ClimateControl(Control):
     def entities(self) -> set[str]:
         ids = {m.entity for g in (self.heat, self.cool) for m in g.members}
         return (ids | set(self.warn_if_open)
-                | ({self.sensor.partition("#")[0]} if self.sensor else set())
+                | {s.partition("#")[0] for s in self._sensors()}
                 | self._schedule_entities())
 
     def _group(self, mode: str) -> ModeGroup:
@@ -179,16 +180,19 @@ class ClimateControl(Control):
                 out[m.entity] = float(t)
         return out
 
+    def _sensors(self) -> list[str]:
+        return [self.sensor] if isinstance(self.sensor, str) else list(self.sensor or [])
+
     def _room_temp(self, states: States) -> float | None:
-        if not self.sensor:
-            return None
-        eid, _, attr = self.sensor.partition("#")   # "entity#attribute" reads an attribute
-        if _avail(states, eid):
-            try:
-                return float(_attr(states, eid, attr) if attr else states[eid]["state"])
-            except (TypeError, ValueError):
-                return None
-        return None
+        temps = []
+        for source in self._sensors():
+            eid, _, attr = source.partition("#")   # "entity#attribute" reads an attribute
+            if _avail(states, eid):
+                try:
+                    temps.append(float(_attr(states, eid, attr) if attr else states[eid]["state"]))
+                except (TypeError, ValueError):
+                    pass   # a source without a reading is left out of the average
+        return sum(temps) / len(temps) if temps else None
 
     def _current_temp(self, states: States, group: ModeGroup) -> float | None:
         if self.sensor:  # authoritative sensor only; device readings are differently calibrated

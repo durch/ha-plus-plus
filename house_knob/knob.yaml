@@ -61,7 +61,11 @@ climate:
 
   - id: outdoors
     name: Outdoors
-    sensor: climate.580d0d34e617#current_temperature   # terrace AC's own reading (whole degrees); display only
+    sensor:                  # display only: the average of what the terrace devices read themselves
+      - climate.580d0d34e617#current_temperature          # terrace AC
+      - climate.heater#current_temperature
+      - climate.wonderwall_art_smart#current_temperature
+      - climate.wonderwall_art_smart_2#current_temperature
     heat:
       absolute: true         # heaters take the target directly (floors indoors use a relative nudge)
       min: 10
